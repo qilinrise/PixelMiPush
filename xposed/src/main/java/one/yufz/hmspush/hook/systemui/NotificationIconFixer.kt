@@ -185,6 +185,15 @@ object NotificationIconFixer {
             return
         }
 
+        // QQ has no bundled icon and no fallback: only the user's
+        // custom icon or subscription library icon may apply (the
+        // AUTO strategy is skipped for QQ below). Clear any stale
+        // coloured-display registration first; a custom/library
+        // hit re-registers it, a miss leaves the generic
+        // placeholder with native silhouette rendering.
+        val isQq = packageName == "com.tencent.mobileqq"
+        if (isQq) coloredDisplayPackages.remove(packageName)
+
         val smallIcon = notification.smallIcon
         if (smallIcon == null) {
             XLog.d(TAG, "skip $packageName: notification has no small icon")
@@ -248,6 +257,14 @@ object NotificationIconFixer {
                 }
 
                 NoticeIconFunc.AUTO -> {
+                    if (isQq) {
+                        // No auto fallback for QQ: converting its
+                        // current icon would resurrect a QQ-derived
+                        // glyph. Custom/library only; on a miss the
+                        // generic placeholder stays.
+                        XLog.d(TAG, "auto skip for $packageName: QQ takes custom/library only")
+                        continue
+                    }
                     val bitmap = current()
                     if (bitmap == null) {
                         XLog.d(TAG, "auto miss for $packageName: could not decode current small icon")
