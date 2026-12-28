@@ -29,3 +29,14 @@ combined distribution; pre-existing GPL-covered portions retain their GPL
 notices and permissions as allowed by GPLv3 section 13.
 
 No endorsement by the upstream authors is implied.
+
+NoticeFix notification icon feature
+-----------------------------------
+The SystemUI notification icon pipeline under
+xposed/src/main/java/one/yufz/hmspush/hook/systemui/ (HookSystemUI,
+NotificationIconFixer, NoticeFixData) and the shared models under
+common/src/main/java/one/yufz/hmspush/common/noticefix/ port the
+behaviour of NoticeFix (https://github.com/xudazhu1/NoticeFix),
+licensed under the GNU Affero General Public License, version 3.
+Data and UI live in PixelMiPushFramework; this module only applies
+the icons in SystemUI.
