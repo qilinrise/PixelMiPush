@@ -15,7 +15,6 @@ import one.yufz.hmspush.hook.fakedevice.FakeDevice
 import one.yufz.hmspush.hook.fakedevice.LoadedPackage
 import one.yufz.hmspush.hook.hms.HookHMS
 import one.yufz.hmspush.hook.system.HookSystemService
-import one.yufz.hmspush.hook.systemui.HookPixelSystemUI
 import one.yufz.hmspush.hook.systemui.HookSystemUI
 import one.yufz.xposed.hookMethod
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
@@ -76,7 +75,6 @@ class ModernXposedMod : XposedModule() {
     override fun onPackageReady(param: PackageReadyParam) {
         if (param.packageName == Api.SYSTEM_UI_PACKAGE) {
             try {
-                systemUiHooks = HookPixelSystemUI().hook(param.classLoader)
                 if (HookSystemUI().hook(param.classLoader)) {
                     systemUiHooks = systemUiHooks or Api.NOTICEFIX_INSTALLED
                 }

@@ -21,8 +21,6 @@ object ModuleControlRuntime {
     @Volatile private var options = Bundle()
     @Volatile private var configLoaded = false
 
-    fun enabled(key: String): Boolean = configLoaded && options.getBoolean(key, true)
-
     fun attach(context: Context, readiness: () -> Int) {
         val handler = Handler(HandlerThread("PixelMiPush-control").apply { start() }.looper)
         val uri = Uri.parse(Api.URI)
