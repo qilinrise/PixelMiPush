@@ -89,7 +89,6 @@ class ModuleControlProvider : ContentProvider() {
         putBoolean(Api.XMSF_LOADED, xmsf and Api.BRIDGE_INSTALLED != 0)
         putBoolean(Api.SYSTEM_READY, xmsf and Api.SYSTEM_HOOK_READY != 0)
         putBoolean(Api.BADGE_READY, systemUi and Api.BADGE_INSTALLED != 0)
-        putBoolean(Api.GEOMETRY_READY, systemUi and Api.GEOMETRY_INSTALLED != 0)
         putBoolean(Api.NOTICEFIX_READY, systemUi and Api.NOTICEFIX_INSTALLED != 0)
         putBoolean(Api.XMSF_CONFIG_READY, xmsf and Api.CONFIG_LOADED != 0 && xmsfRevision == revision)
         putBoolean(Api.SYSTEM_UI_CONFIG_READY, systemUi and Api.CONFIG_LOADED != 0 && systemUiRevision == revision)

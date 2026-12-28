@@ -22,14 +22,11 @@ public final class ModuleContract {
     public static final String REFRESH_ACTION = MODULE_PACKAGE + ".REFRESH_RUNTIME";
     public static final String ENDPOINT = "endpoint";
     public static final String QQ_BADGE = "qqBadge";
-    public static final String QQ_GEOMETRY = "qqGeometry";
-    public static final String QQ_SUMMARY = "qqSummary";
-    public static final String[] OPTIONS = {QQ_BADGE, QQ_GEOMETRY, QQ_SUMMARY};
+    public static final String[] OPTIONS = {QQ_BADGE};
 
     public static final String XMSF_LOADED = "xmsfLoaded";
     public static final String SYSTEM_READY = "systemReady";
     public static final String BADGE_READY = "badgeReady";
-    public static final String GEOMETRY_READY = "geometryReady";
     public static final String NOTICEFIX_READY = "noticeFixReady";
     public static final String XMSF_CONFIG_READY = "xmsfConfigReady";
     public static final String SYSTEM_UI_CONFIG_READY = "systemUiConfigReady";
@@ -39,7 +36,6 @@ public final class ModuleContract {
     public static final int BRIDGE_INSTALLED = 1;
     public static final int SYSTEM_HOOK_READY = 2;
     public static final int BADGE_INSTALLED = 4;
-    public static final int GEOMETRY_INSTALLED = 8;
     public static final int CONFIG_LOADED = 16;
     public static final int NOTICEFIX_INSTALLED = 32;
 }
