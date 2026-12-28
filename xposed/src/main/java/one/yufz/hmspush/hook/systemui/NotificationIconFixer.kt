@@ -23,13 +23,12 @@ import kotlin.math.abs
  * scratch, no code or assets copied):
  *
  * - Apps flagged "do not handle" are skipped, except for proxy (push)
- *   notifications, which are posted by a push framework (opPkg differs
- *   from the target package), which includes notifications delivered
- *   through MiPush. Proxy notifications are styled by the framework
- *   itself (small icon, avatar, conversation layout), so only an
- *   explicit per-app custom icon may replace their small icon: the
- *   icon library and the automatic conversion must not override the
- *   framework's own styling.
+ *   notifications, which are always processed: those are posted by a
+ *   push framework (opPkg differs from the target package), which
+ *   includes notifications delivered through MiPush. Proxy
+ *   notifications go through the exact same strategy pipeline as
+ *   notifications an app posts itself, so the icon library takes
+ *   over globally, QQ push included.
  * - When "skip grayscale" is on, only the automatic conversion is
  *   skipped for notifications whose icon already follows the grayscale
  *   specification. Explicit per-app assignments (custom icon, icon
@@ -154,14 +153,12 @@ object NotificationIconFixer {
                 "skipGrayscale=${config.skipGrayscale} funcs=${snapshot.funcs}",
         )
 
-        // Proxy (push) notifications carry the framework's own styling;
-        // only a user-assigned custom icon may touch them (see below).
+        // Do-not-handle apps are skipped — except their push (proxy)
+        // notifications, which are always processed with the same
+        // strategies as any other notification: the exemption covers
+        // only notifications the app posts itself.
         val isProxy = (sbn.opPkg != null && sbn.opPkg != packageName) ||
             sbn.tag?.startsWith("mipush_") == true
-
-        // Do-not-handle apps are skipped — except their push (proxy)
-        // notifications, which still honour an explicit custom icon:
-        // the exemption covers only notifications the app posts itself.
         if (custom?.noHandle == true && !isProxy) {
             XLog.d(TAG, "skip $packageName: flagged do-not-handle, not a proxy notice")
             return
@@ -190,11 +187,6 @@ object NotificationIconFixer {
 
         for (status in snapshot.funcs) {
             if (!status.active) continue
-            // Library/automatic strategies must not override the
-            // framework styling of proxy notifications.
-            if (isProxy && NoticeIconFunc.fromId(status.funcId) != NoticeIconFunc.CUSTOM) {
-                continue
-            }
             when (NoticeIconFunc.fromId(status.funcId)) {
                 NoticeIconFunc.CUSTOM -> {
                     if (custom == null) {
@@ -214,9 +206,9 @@ object NotificationIconFixer {
                 }
 
                 NoticeIconFunc.LIB -> {
-                    // The library is the framework's ANIP icon
-                    // configurations, served with the snapshot: the
-                    // same library the push path uses.
+                    // The library served with the snapshot is the
+                    // subscription icons merged over the framework's
+                    // ANIP icon configurations (subscription wins).
                     val libIcon = snapshot.library[packageName]
                     val libBitmap = libIcon?.decodeBitmap()
                     if (libIcon != null && libBitmap != null) {
@@ -254,12 +246,6 @@ object NotificationIconFixer {
 
                 null -> Unit
             }
-        }
-        if (isProxy) {
-            // Nothing user-assigned applied: make sure no earlier
-            // library application left this package in coloured-display
-            // mode, which would strip the framework icon's circle.
-            coloredDisplayPackages.remove(packageName)
         }
         XLog.d(TAG, "no strategy applied for $packageName")
     }
