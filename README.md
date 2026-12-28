@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="docs/images/icon.svg" width="120" alt="Pixel MiPush 应用图标">
+  <img src="docs/images/icon.svg" width="120" alt="MiPush 应用图标">
 
-# Pixel MiPush
+# MiPush
 
 [![Release](https://img.shields.io/github/v/release/huaxianyan/PixelMiPush)](https://github.com/huaxianyan/PixelMiPush/releases/latest)
 [![Build](https://github.com/huaxianyan/PixelMiPush/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/huaxianyan/PixelMiPush/actions/workflows/ci.yml)
@@ -33,7 +33,7 @@
 **使用历史旧包的用户，先阅读 [旧包迁移](docs/USAGE.md#旧包迁移)。** 同一作用域只启用一个 MiPush 模块版本。
 
 1. 安装并初始化 [Pixel MiPushFramework](https://github.com/huaxianyan/PixelMiPushFramework/releases/latest)，通常选择 `normal` 版本。
-2. 从 [最新正式版](https://github.com/huaxianyan/PixelMiPush/releases/latest) 下载模块 APK，在 LSPosed 中启用 Pixel MiPush。
+2. 从 [最新正式版](https://github.com/huaxianyan/PixelMiPush/releases/latest) 下载模块 APK，在 LSPosed 中启用 MiPush。
 3. 选择以下作用域，并按需要加入目标应用：
 
    ```text
@@ -50,7 +50,7 @@
 
 先安装 [Obtainium](https://obtainium.imranr.dev/)，再点击下方入口导入更新源。默认跟踪本项目采用新包名的正式版 APK，旧包迁移需先按使用说明完成。
 
-[<img src="images/obtainium-badge.png" alt="通过 Obtainium 获取 Pixel MiPush" height="48">][obtainium]
+[<img src="images/obtainium-badge.png" alt="通过 Obtainium 获取 MiPush" height="48">][obtainium]
 
 ## 使用与配置
 

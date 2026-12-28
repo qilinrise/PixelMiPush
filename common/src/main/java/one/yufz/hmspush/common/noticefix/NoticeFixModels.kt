@@ -12,7 +12,7 @@ import org.json.JSONObject
  * reimplementation of its data structures and behaviour, no code copied).
  *
  * The data lives in the framework app (edited by its UI) and is served to the
- * SystemUI process (via the PixelMiPush module) through
+ * SystemUI process (via the MiPush module) through
  * [NoticeFixContract]'s content provider.
  */
 object NoticeFixContract {

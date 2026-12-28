@@ -2,7 +2,7 @@
 
 ## 模块与框架
 
-Pixel MiPushFramework 提供共享推送服务，接收消息并按规则生成通知。Pixel MiPush 模块提供设备识别与系统通知增强，需要 Root 和支持 Xposed API 102 的 LSPosed。
+Pixel MiPushFramework 提供共享推送服务，接收消息并按规则生成通知。MiPush 模块提供设备识别与系统通知增强，需要 Root 和支持 Xposed API 102 的 LSPosed。
 
 先完成框架初始化，再启用模块及作用域。推送服务通常使用 `normal` 版本，只有接入方明确需要旧服务版本范围时，才选择 `vc105`。
 
