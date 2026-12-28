@@ -279,6 +279,12 @@ class HookSystemUI {
             if (notification is Notification) {
                 val extras = notification.extras
                 if (extras != null) {
+                    // MiPush proxy notifications carry the target app in
+                    // this extra; appInfo/substName name the posting
+                    // framework instead, which broke coloured-display
+                    // matching for exactly those notifications.
+                    val target = runCatching { extras.getString("target_package") }.getOrNull()
+                    if (!target.isNullOrEmpty()) return target
                     @Suppress("DEPRECATION")
                     val appInfo = runCatching {
                         extras.getParcelable("android.appInfo") as? ApplicationInfo

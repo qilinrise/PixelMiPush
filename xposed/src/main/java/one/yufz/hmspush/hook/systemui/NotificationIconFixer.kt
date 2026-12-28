@@ -134,6 +134,11 @@ object NotificationIconFixer {
         val packageName = sbn.packageName ?: return
         val notification = sbn.notification ?: return
 
+        // The framework's own notifications (test notification,
+        // foreground service) keep their redesigned bell icon; the
+        // icon library must not replace it with a Xiaomi logo entry.
+        if (packageName == "com.xiaomi.xmsf") return
+
         val snapshot = NoticeFixData.load(context)
         if (snapshot == null) {
             XLog.d(TAG, "no NoticeFix data (provider unavailable?) for $packageName, leaving icon untouched")
@@ -215,9 +220,11 @@ object NotificationIconFixer {
                         val scaled = scaleForNotification(libBitmap, iconContext)
                         setSmallIcon(notification, Icon.createWithBitmap(scaled))
                         registerDisplayMode(packageName, scaled)
-                        libIcon.iconColor?.let { color ->
-                            runCatching { notification.color = Color.parseColor(color) }
-                        }
+                        // Never tint with the library entry's iconColor:
+                        // library icons are shown exactly as authored
+                        // (the app's own coloured icon), not recoloured
+                        // into a coloured circle with a black glyph.
+                        runCatching { notification.color = Notification.COLOR_DEFAULT }
                         XLog.d(TAG, "applied library icon for $packageName")
                         return
                     }
