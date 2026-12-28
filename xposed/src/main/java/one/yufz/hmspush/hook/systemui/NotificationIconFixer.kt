@@ -185,12 +185,15 @@ object NotificationIconFixer {
             return
         }
 
-        // QQ has no bundled icon and no fallback: only the user's
-        // custom icon or subscription library icon may apply (the
-        // AUTO strategy is skipped for QQ below). Clear any stale
-        // coloured-display registration first; a custom/library
-        // hit re-registers it, a miss leaves the generic
-        // placeholder with native silhouette rendering.
+        // The framework's bundled QQ icon is deleted and never
+        // enters the library. QQ's icon order is the user's custom
+        // icon, then the subscription library, then QQ's own
+        // notification icon (set at post time by the framework).
+        // The AUTO strategy is skipped for QQ below so its own
+        // icon is never converted to a monochrome silhouette.
+        // Clear any stale coloured-display registration first; a
+        // custom/library hit re-registers it, and on a miss the
+        // final icon (QQ's own) is registered after the loop.
         val isQq = packageName == "com.tencent.mobileqq"
         if (isQq) coloredDisplayPackages.remove(packageName)
 
@@ -258,11 +261,10 @@ object NotificationIconFixer {
 
                 NoticeIconFunc.AUTO -> {
                     if (isQq) {
-                        // No auto fallback for QQ: converting its
-                        // current icon would resurrect a QQ-derived
-                        // glyph. Custom/library only; on a miss the
-                        // generic placeholder stays.
-                        XLog.d(TAG, "auto skip for $packageName: QQ takes custom/library only")
+                        // Never auto-convert QQ's icon: on a
+                        // custom/library miss, QQ's own notification
+                        // icon stays exactly as the app authored it.
+                        XLog.d(TAG, "auto skip for $packageName: QQ keeps its own icon unconverted")
                         continue
                     }
                     val bitmap = current()
@@ -286,6 +288,13 @@ object NotificationIconFixer {
 
                 null -> Unit
             }
+        }
+        if (isQq) {
+            // No custom/library match: the small icon is QQ's own
+            // notification icon. Register its display mode so a
+            // coloured original renders in colour, not as a tinted
+            // silhouette.
+            current()?.let { registerDisplayMode(packageName, it) }
         }
         XLog.d(TAG, "no strategy applied for $packageName")
     }
