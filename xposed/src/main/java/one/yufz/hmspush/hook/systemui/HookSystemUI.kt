@@ -217,11 +217,18 @@ class HookSystemUI {
                             val sbn = runCatching {
                                 entry.getField("sbn", StatusBarNotification::class.java)
                             }.getOrNull()
-                            if (NotificationIconFixer.isColoredDisplay(sbn?.packageName)) {
+                            // Proxy notifications are posted by the push
+                            // framework; coloured display is registered
+                            // under the target app in target_package.
+                            val targetPackage = runCatching {
+                                sbn?.notification?.extras?.getString("target_package")
+                            }.getOrNull()?.takeIf { it.isNotEmpty() }
+                                ?: sbn?.packageName
+                            if (NotificationIconFixer.isColoredDisplay(targetPackage)) {
                                 val tagId = preLTagId(iconView)
                                 if (tagId != 0) {
                                     iconView.setTag(tagId, true)
-                                    XLog.d(TAG, "colored display: tagged icon_is_pre_L for ${sbn?.packageName}")
+                                    XLog.d(TAG, "colored display: tagged icon_is_pre_L for $targetPackage")
                                 }
                             }
                         } catch (t: Throwable) {

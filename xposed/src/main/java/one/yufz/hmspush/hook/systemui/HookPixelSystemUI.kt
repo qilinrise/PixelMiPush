@@ -37,9 +37,16 @@ class HookPixelSystemUI {
             providerClass.hookMethod("getIconType") {
                 doBefore {
                     val sbn = findStatusBarNotification(thisObject)
+                    // Proxy notifications may be posted by the push
+                    // framework itself; the target app is then only
+                    // in the target_package extra.
+                    val targetPackage = runCatching {
+                        sbn?.notification?.extras?.getString("target_package")
+                    }.getOrNull()
                     if (ModuleControlRuntime.enabled(Api.QQ_BADGE) &&
-                        sbn?.packageName == Api.QQ_PACKAGE &&
-                        sbn.tag == Api.QQ_NOTIFICATION_TAG
+                        (sbn?.packageName == Api.QQ_PACKAGE ||
+                            targetPackage == Api.QQ_PACKAGE) &&
+                        sbn?.tag == Api.QQ_NOTIFICATION_TAG
                     ) {
                         result = ICON_TYPE_SMALL_ICON
                         if (loggedQqBadgeOverride.compareAndSet(false, true)) {

@@ -1,8 +1,12 @@
 package one.yufz.hmspush.hook.systemui
 
 import android.content.Context
+import android.database.ContentObserver
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import java.util.concurrent.atomic.AtomicBoolean
 import one.yufz.hmspush.common.noticefix.NoticeCustomIcon
 import one.yufz.hmspush.common.noticefix.NoticeFixConfig
 import one.yufz.hmspush.common.noticefix.NoticeFixContract
@@ -41,7 +45,35 @@ internal object NoticeFixData {
     @Volatile
     private var cachedAt = 0L
 
+    private val observerRegistered = AtomicBoolean(false)
+
+    /**
+     * The framework app notifies this URI when the user taps Refresh
+     * (or changes icon data), so the next notification re-reads the
+     * provider instead of waiting out the cache window — no SystemUI
+     * restart needed for data changes.
+     */
+    private fun registerObserver(context: Context) {
+        if (!observerRegistered.compareAndSet(false, true)) return
+        runCatching {
+            context.contentResolver.registerContentObserver(
+                Uri.parse(NoticeFixContract.URI),
+                true,
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        cachedAt = 0L
+                        XLog.d(TAG, "provider data changed, cache invalidated")
+                    }
+                },
+            )
+        }.onFailure {
+            observerRegistered.set(false)
+            XLog.d(TAG, "registerContentObserver failed: $it")
+        }
+    }
+
     fun load(context: Context): NoticeFixSnapshot? {
+        registerObserver(context)
         val now = SystemClock.elapsedRealtime()
         if (now - cachedAt < CACHE_MS) {
             return cached

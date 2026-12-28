@@ -131,12 +131,27 @@ object NotificationIconFixer {
     }
 
     private fun fixInternal(context: Context, sbn: StatusBarNotification) {
-        val packageName = sbn.packageName ?: return
+        val postingPackage = sbn.packageName ?: return
         val notification = sbn.notification ?: return
+
+        // Proxy notifications are posted by the push framework
+        // (com.xiaomi.xmsf) on behalf of the target app, which the
+        // framework names in the target_package extra. Every match
+        // below (custom, library, coloured display, do-not-handle)
+        // must use the target app, never the posting framework:
+        // keying on the posting package made QQ push show the
+        // framework's own icon and skip the library entirely.
+        val targetPackage = runCatching {
+            notification.extras?.getString("target_package")
+        }.getOrNull()?.takeIf { it.isNotEmpty() }
+        val packageName = targetPackage ?: postingPackage
 
         // The framework's own notifications (test notification,
         // foreground service) keep their redesigned bell icon; the
         // icon library must not replace it with a Xiaomi logo entry.
+        // Only notifications whose target is the framework itself
+        // (or that carry no target at all) are exempt — a proxy
+        // notification for QQ is not.
         if (packageName == "com.xiaomi.xmsf") return
 
         val snapshot = NoticeFixData.load(context)
@@ -162,7 +177,8 @@ object NotificationIconFixer {
         // notifications, which are always processed with the same
         // strategies as any other notification: the exemption covers
         // only notifications the app posts itself.
-        val isProxy = (sbn.opPkg != null && sbn.opPkg != packageName) ||
+        val isProxy = packageName != postingPackage ||
+            (sbn.opPkg != null && sbn.opPkg != packageName) ||
             sbn.tag?.startsWith("mipush_") == true
         if (custom?.noHandle == true && !isProxy) {
             XLog.d(TAG, "skip $packageName: flagged do-not-handle, not a proxy notice")
