@@ -23,9 +23,13 @@ import kotlin.math.abs
  * scratch, no code or assets copied):
  *
  * - Apps flagged "do not handle" are skipped, except for proxy (push)
- *   notifications, which are always processed: those are posted by a
- *   push framework (opPkg differs from the target package), which
- *   includes notifications delivered through MiPush.
+ *   notifications, which are posted by a push framework (opPkg differs
+ *   from the target package), which includes notifications delivered
+ *   through MiPush. Proxy notifications are styled by the framework
+ *   itself (small icon, avatar, conversation layout), so only an
+ *   explicit per-app custom icon may replace their small icon: the
+ *   icon library and the automatic conversion must not override the
+ *   framework's own styling.
  * - When "skip grayscale" is on, only the automatic conversion is
  *   skipped for notifications whose icon already follows the grayscale
  *   specification. Explicit per-app assignments (custom icon, icon
@@ -150,15 +154,17 @@ object NotificationIconFixer {
                 "skipGrayscale=${config.skipGrayscale} funcs=${snapshot.funcs}",
         )
 
+        // Proxy (push) notifications carry the framework's own styling;
+        // only a user-assigned custom icon may touch them (see below).
+        val isProxy = (sbn.opPkg != null && sbn.opPkg != packageName) ||
+            sbn.tag?.startsWith("mipush_") == true
+
         // Do-not-handle apps are skipped — except their push (proxy)
-        // notifications, which are always processed: the exemption
-        // covers only notifications the app posts itself.
-        if (custom?.noHandle == true) {
-            val isProxy = sbn.opPkg != null && sbn.opPkg != packageName
-            if (!isProxy) {
-                XLog.d(TAG, "skip $packageName: flagged do-not-handle, not a proxy notice")
-                return
-            }
+        // notifications, which still honour an explicit custom icon:
+        // the exemption covers only notifications the app posts itself.
+        if (custom?.noHandle == true && !isProxy) {
+            XLog.d(TAG, "skip $packageName: flagged do-not-handle, not a proxy notice")
+            return
         }
 
         val smallIcon = notification.smallIcon
@@ -184,6 +190,11 @@ object NotificationIconFixer {
 
         for (status in snapshot.funcs) {
             if (!status.active) continue
+            // Library/automatic strategies must not override the
+            // framework styling of proxy notifications.
+            if (isProxy && NoticeIconFunc.fromId(status.funcId) != NoticeIconFunc.CUSTOM) {
+                continue
+            }
             when (NoticeIconFunc.fromId(status.funcId)) {
                 NoticeIconFunc.CUSTOM -> {
                     if (custom == null) {
@@ -243,6 +254,12 @@ object NotificationIconFixer {
 
                 null -> Unit
             }
+        }
+        if (isProxy) {
+            // Nothing user-assigned applied: make sure no earlier
+            // library application left this package in coloured-display
+            // mode, which would strip the framework icon's circle.
+            coloredDisplayPackages.remove(packageName)
         }
         XLog.d(TAG, "no strategy applied for $packageName")
     }
