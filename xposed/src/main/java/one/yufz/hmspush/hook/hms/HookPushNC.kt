@@ -1,8 +1,6 @@
 package one.yufz.hmspush.hook.hms
 
 import android.app.Notification
-import com.neko7ina.pixelmipush.api.ModuleContract as Api
-import one.yufz.hmspush.hook.modern.ModuleControlRuntime
 import android.app.NotificationChannel
 import android.app.NotificationChannelGroup
 import android.service.notification.StatusBarNotification
@@ -55,11 +53,7 @@ object HookPushNC {
                 tryInvoke {
                     val packageName = args[0] as String
                     val tag = args[1] as String?
-                    val notification = sanitizeQqGroupSummary(
-                        packageName,
-                        tag,
-                        args[3] as Notification
-                    )
+                    val notification = args[3] as Notification
                     SystemNotificationManager.notify(
                         packageName,
                         tag,
@@ -251,24 +245,6 @@ object HookPushNC {
 
     }
 
-    private fun sanitizeQqGroupSummary(
-        packageName: String,
-        tag: String?,
-        notification: Notification
-    ): Notification {
-        if (!ModuleControlRuntime.enabled(Api.QQ_SUMMARY) ||
-            packageName != Api.QQ_PACKAGE ||
-            tag != Api.QQ_NOTIFICATION_TAG ||
-            notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
-        ) {
-            return notification
-        }
-
-        return notification.clone().apply {
-            extras.remove(Notification.EXTRA_SUB_TEXT)
-            XLog.d(TAG, "Removed duplicate QQ subText from notification group summary")
-        }
-    }
 
     private inline fun <R> tryInvoke(invoke: () -> R): R {
         try {

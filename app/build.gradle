@@ -50,6 +50,12 @@ android {
             if (signingConfigs.release.storeFile != null &&
                     signingConfigs.release.storeFile.exists()) {
                 signingConfig signingConfigs.release
+            } else {
+                // No long-term key configured (e.g. a fork without signing
+                // secrets): fall back to the debug key so CI artifacts stay
+                // installable and signature verification can pass. Tag
+                // releases still require the long-term key in CI.
+                signingConfig signingConfigs.debug
             }
             minifyEnabled true
             shrinkResources true

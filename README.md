@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="docs/images/icon.svg" width="120" alt="Pixel MiPush 应用图标">
+  <img src="docs/images/icon.svg" width="120" alt="MiPush 应用图标">
 
-# Pixel MiPush
+# MiPush
 
 [![Release](https://img.shields.io/github/v/release/huaxianyan/PixelMiPush)](https://github.com/huaxianyan/PixelMiPush/releases/latest)
 [![Build](https://github.com/huaxianyan/PixelMiPush/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/huaxianyan/PixelMiPush/actions/workflows/ci.yml)
@@ -9,9 +9,9 @@
 
 </div>
 
-面向 Pixel 的小米推送增强模块，配合 [Pixel MiPushFramework](https://github.com/huaxianyan/PixelMiPushFramework) 使用，提供设备识别适配、系统通知增强和 QQ 通知定制。
+面向 Pixel 的小米推送增强模块，配合 [Pixel MiPushFramework](https://github.com/huaxianyan/PixelMiPushFramework) 使用，提供设备识别适配、系统通知增强和自定义通知图标。
 
-框架负责接收消息、记录与通知配置，模块提供需要 LSPosed 的系统和应用增强。模块启用与作用域在 LSPosed 中管理，个性化选项在配套框架中设置。
+框架负责接收消息、记录与通知配置，模块提供需要 LSPosed 的系统和应用增强。模块启用与作用域在 LSPosed 中管理，自定义通知图标在配套框架中设置。
 
 > 社区维护的非官方项目，以 Pixel 的 Android 16 和 Android 17 为主要适配环境。其他系统的通知模板和增强效果需要自行验证。
 
@@ -19,8 +19,8 @@
 
 - 设备识别适配：在所选应用中提供小米设备相关属性，帮助支持小米推送的应用识别接入环境。
 - 系统通知增强：让框架代发的通知归属到对应应用，便于在系统设置中按应用管理通知。
-- QQ 通知定制：保留联系人和群头像，提供单色通知角标、会话头像布局和汇总副标题清理，三个选项独立控制。
-- 框架内管理：查看模块加载、系统通知增强和设置同步状态，按个性化项目汇总就绪数量，关闭选项不计为故障。
+- 自定义通知图标：按自定义、图标库、应用本身图标的顺序接管通知小图标，图标原图显示不染色。
+- 框架内管理：查看模块加载、系统通知增强和设置同步状态。
 
 具体版本的功能和验证范围见 [Release 说明](https://github.com/huaxianyan/PixelMiPush/releases)，通知适配原理见 [技术说明](PIXEL-API102.md)。
 
@@ -33,7 +33,7 @@
 **使用历史旧包的用户，先阅读 [旧包迁移](docs/USAGE.md#旧包迁移)。** 同一作用域只启用一个 MiPush 模块版本。
 
 1. 安装并初始化 [Pixel MiPushFramework](https://github.com/huaxianyan/PixelMiPushFramework/releases/latest)，通常选择 `normal` 版本。
-2. 从 [最新正式版](https://github.com/huaxianyan/PixelMiPush/releases/latest) 下载模块 APK，在 LSPosed 中启用 Pixel MiPush。
+2. 从 [最新正式版](https://github.com/huaxianyan/PixelMiPush/releases/latest) 下载模块 APK，在 LSPosed 中启用 MiPush。
 3. 选择以下作用域，并按需要加入目标应用：
 
    ```text
@@ -50,11 +50,11 @@
 
 先安装 [Obtainium](https://obtainium.imranr.dev/)，再点击下方入口导入更新源。默认跟踪本项目采用新包名的正式版 APK，旧包迁移需先按使用说明完成。
 
-[<img src="images/obtainium-badge.png" alt="通过 Obtainium 获取 Pixel MiPush" height="48">][obtainium]
+[<img src="images/obtainium-badge.png" alt="通过 Obtainium 获取 MiPush" height="48">][obtainium]
 
 ## 使用与配置
 
-在框架的「设置 → 模块设置」中检查运行状态，再从个性化设置分组进入「QQ 通知定制」，按需调整角标、会话头像和汇总通知选项。
+在框架的「设置 → 模块设置」中检查运行状态，并进入「自定义通知图标」设置图标策略与订阅。
 
 通知标题、渠道、分组、点击行为和会话样式由框架规则配置。模块处理对应的设备识别与通知增强，规则选择和 QQ 配置示例见 [使用说明](docs/USAGE.md#通知规则)。
 
@@ -66,7 +66,7 @@
 
 本项目源自 [NihilityT/MiPush](https://github.com/NihilityT/MiPush)，继续维护 Pixel 所需的设备识别和通知增强，并适配 Xposed API 102、Android 17 通知归属及 Pixel 会话通知模板。
 
-模块与配套框架共享设置协议，支持运行状态检查和 QQ 独立选项。框架管理共享推送服务及用户设置，模块分别在系统和目标应用中提供增强。
+模块与配套框架共享设置协议，支持运行状态检查和自定义通知图标。框架管理共享推送服务及用户设置，模块分别在系统和目标应用中提供增强。
 
 包名为 `com.neko7ina.pixelmipush`，使用独立版本线、长期签名和更新源。历史通用版、Legacy 版及旧包的说明与验收结果，按对应标签和技术记录查阅。
 

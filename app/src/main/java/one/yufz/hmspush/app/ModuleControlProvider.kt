@@ -14,7 +14,7 @@ import com.neko7ina.pixelmipush.api.ModuleContract as Api
 import java.util.concurrent.ConcurrentHashMap
 import one.yufz.hmspush.common.HMS_PACKAGE_NAME
 
-/** Only the framework may change options; injected hosts may register their own live endpoint. */
+/** Injected hosts register their own live endpoint; the framework reads status. */
 class ModuleControlProvider : ContentProvider() {
     private val endpoints = ConcurrentHashMap<String, IBinder>()
     private val prefs by lazy { requireNotNull(context).getSharedPreferences("module_control", 0) }
@@ -38,18 +38,6 @@ class ModuleControlProvider : ContentProvider() {
                 endpoints[host] = requireNotNull(extras?.getBinder(Api.ENDPOINT))
                 changed()
                 return Bundle.EMPTY
-            }
-            Api.SET -> {
-                checkCaller(framework)
-                require(arg in Api.OPTIONS)
-                requireNotNull(extras)
-                require(extras.containsKey(requireNotNull(arg)))
-                synchronized(prefs) {
-                    check(prefs.edit().putBoolean(arg, extras.getBoolean(arg))
-                        .putLong(Api.CONFIG_REVISION, prefs.getLong(Api.CONFIG_REVISION, 0L) + 1)
-                        .commit()) { "Unable to save module options" }
-                }
-                changed()
             }
             Api.REFRESH -> {
                 checkCaller(framework)
@@ -81,15 +69,13 @@ class ModuleControlProvider : ContentProvider() {
         putInt(Api.API_VERSION, Api.VERSION)
         putInt(Api.MODULE_UID, Process.myUid())
         val revision = synchronized(prefs) {
-            Api.OPTIONS.forEach { putBoolean(it, prefs.getBoolean(it, true)) }
             prefs.getLong(Api.CONFIG_REVISION, 0L).also { putLong(Api.CONFIG_REVISION, it) }
         }
         val (xmsf, xmsfRevision) = probe(HMS_PACKAGE_NAME)
         val (systemUi, systemUiRevision) = probe(Api.SYSTEM_UI_PACKAGE)
         putBoolean(Api.XMSF_LOADED, xmsf and Api.BRIDGE_INSTALLED != 0)
         putBoolean(Api.SYSTEM_READY, xmsf and Api.SYSTEM_HOOK_READY != 0)
-        putBoolean(Api.BADGE_READY, systemUi and Api.BADGE_INSTALLED != 0)
-        putBoolean(Api.GEOMETRY_READY, systemUi and Api.GEOMETRY_INSTALLED != 0)
+        putBoolean(Api.NOTICEFIX_READY, systemUi and Api.NOTICEFIX_INSTALLED != 0)
         putBoolean(Api.XMSF_CONFIG_READY, xmsf and Api.CONFIG_LOADED != 0 && xmsfRevision == revision)
         putBoolean(Api.SYSTEM_UI_CONFIG_READY, systemUi and Api.CONFIG_LOADED != 0 && systemUiRevision == revision)
     }
